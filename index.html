@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форма обратной связи | Задание 8</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .intro-text {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #555;
+            line-height: 1.8;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Кнопка открытия формы */
+        .open-form-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .open-form-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .open-form-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        /* Модальное окно (попап) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        /* Форма обратной связи */
+        .form-container {
+            padding: 30px;
+        }
+        
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .close-btn:hover {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            margin-top: 3px;
+        }
+        
+        .checkbox-label {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        .checkbox-label a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .checkbox-label a:hover {
+            text-decoration: underline;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-reset {
+            background-color: #f8f9fa;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-reset:hover {
+            background-color: #e9ecef;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        /* Сообщения об успехе/ошибке */
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 768px) {
+            .modal-content {
+                max-height: 95vh;
+                margin: 0;
+                border-radius: 0;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .form-title {
+                font-size: 1.5rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .content {
+                padding: 25px 20px;
+            }
+            
+            .form-control {
+                padding: 10px 12px;
+            }
+        }
+        
+        /* Индикатор загрузки */
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .loader.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Форма обратной связи</h1>
+            <p class="subtitle">Задание 8: Модальная форма с сохранением данных и History API</p>
+        </header>
+        
+        <main>
+            
+                
+                <button class="open-form-btn" id="openFormBtn">
+                   	Открыть форму обратной связи
+                </button>
+            </div>
+        </main>
+        
+        
+    </div>
+    
+    <!-- Модальное окно с формой -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2 class="form-title">Форма обратной связи</h2>
+                    <button class="close-btn" id="closeFormBtn" aria-label="Закрыть форму">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Сообщения об успехе/ошибке -->
+                <div class="message" id="successMessage">
+                    <i class="fas fa-check-circle me-2"></i>Сообщение успешно отправлено! Мы свяжемся с вами в ближайшее время.
+                </div>
+                
+                <div class="message" id="errorMessage">
+                    <i class="fas fa-exclamation-circle me-2"></i>Произошла ошибка при отправке формы. Пожалуйста, попробуйте еще раз.
+                </div>
+                
+                <!-- Индикатор загрузки -->
+                <div class="loader" id="formLoader">
+                    <div class="spinner"></div>
+                    <p>Отправка данных...</p>
+                </div>
+                
+                <!-- Форма обратной связи -->
+                <form id="feedbackForm">
+                    <div class="form-group">
+                        <label for="fullName" class="form-label">ФИО *</label>
+                        <input type="text" id="fullName" name="fullName" class="form-control" placeholder="Введите ваше полное имя" required>
+                        <div class="invalid-feedback" id="fullNameError">Пожалуйста, введите ваше ФИО</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email адрес *</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="example@domain.com" required>
+                        <div class="invalid-feedback" id="emailError">Пожалуйста, введите корректный email адрес</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Телефон</label>
+                        <input type="tel" id="phone" name="phone" class="form-control" placeholder="+7 (XXX) XXX-XX-XX">
+                        <div class="invalid-feedback" id="phoneError">Пожалуйста, введите корректный номер телефона</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="organization" class="form-label">Организация</label>
+                        <input type="text" id="organization" name="organization" class="form-control" placeholder="Название вашей организации">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message" class="form-label">Сообщение *</label>
+                        <textarea id="message" name="message" class="form-control" placeholder="Введите ваше сообщение..." required></textarea>
+                        <div class="invalid-feedback" id="messageError">Пожалуйста, введите ваше сообщение</div>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="privacyPolicy" name="privacyPolicy" required>
+                        <label for="privacyPolicy" class="checkbox-label">
+                            Я согласен с <a href="#" id="policyLink">политикой обработки персональных данных</a> *
+                        </label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-submit" id="submitBtn">
+                            Отправить
+                        </button>
+                        <button type="button" class="btn btn-reset" id="resetBtn">
+                            Очистить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Ждем полной загрузки DOM перед выполнением скрипта
+    // DOMContentLoaded - событие, которое срабатывает, когда весь HTML-документ полностью загружен и разобран
+    // Это гарантирует, что все элементы DOM доступны для манипуляций
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // ============================================
+        // ПЕРЕМЕННЫЕ И ЭЛЕМЕНТЫ DOM
+        // ============================================
+        
+        // Получаем ссылки на элементы DOM по их идентификаторам (id)
+        // Эти переменные хранят ссылки на HTML-элементы для дальнейшей работы с ними
+        const modalOverlay = document.getElementById('modalOverlay');        // Модальное окно (оверлей) - фон, который затемняет страницу
+        const openFormBtn = document.getElementById('openFormBtn');          // Кнопка открытия формы на главной странице
+        const closeFormBtn = document.getElementById('closeFormBtn');        // Кнопка закрытия формы (крестик в модальном окне)
+        const feedbackForm = document.getElementById('feedbackForm');        // Сама форма обратной связи (тег <form>)
+        const submitBtn = document.getElementById('submitBtn');              // Кнопка отправки формы в модальном окне
+        const resetBtn = document.getElementById('resetBtn');                // Кнопка очистки формы в модальном окне
+        const successMessage = document.getElementById('successMessage');    // Сообщение об успешной отправке формы
+        const errorMessage = document.getElementById('errorMessage');        // Сообщение об ошибке отправки формы
+        const formLoader = document.getElementById('formLoader');            // Индикатор загрузки (спиннер) во время отправки
+        const policyLink = document.getElementById('policyLink');            // Ссылка на политику конфиденциальности в форме
+        
+        // Получаем ссылки на поля формы для удобного доступа
+        const fullNameInput = document.getElementById('fullName');           // Поле ФИО (текстовое поле)
+        const emailInput = document.getElementById('email');                 // Поле Email (поле для email)
+        const phoneInput = document.getElementById('phone');                 // Поле телефона (поле для телефона)
+        const organizationInput = document.getElementById('organization');   // Поле организации (текстовое поле)
+        const messageInput = document.getElementById('message');             // Поле сообщения (текстовая область)
+        const privacyCheckbox = document.getElementById('privacyPolicy');    // Чекбокс согласия с политикой конфиденциальности
+        
+        // Ключ для сохранения данных в LocalStorage
+        // LocalStorage - встроенное хранилище браузера, сохраняет данные между сессиями
+        const STORAGE_KEY = 'feedback_form_data';
+        
+        // Флаг, отслеживающий открыта ли форма в данный момент
+        // Используется для обработки клавиши Escape и других событий
+        let isFormOpen = false;
+        
+        // ============================================
+        // ОСНОВНЫЕ ФУНКЦИИ
+        // ============================================
+        
+        // ФУНКЦИЯ: Открытие модального окна с формой
+        // Эта функция показывает форму обратной связи поверх страницы
+        function openForm() {
+            // Добавляем класс 'active' к модальному окну, чтобы сделать его видимым
+            // В CSS для .modal-overlay.active установлено display: flex
+            modalOverlay.classList.add('active');
+            
+            // Устанавливаем флаг, что форма открыта
+            // Это нужно для обработки событий клавиатуры (например, Escape)
+            isFormOpen = true;
+            
+            // Загружаем сохраненные данные из LocalStorage
+            // Если пользователь ранее заполнял форму, данные восстановятся
+            loadFormData();
+            
+            // Используем History API для изменения URL без перезагрузки страницы
+            // pushState добавляет новую запись в историю браузера
+            // Параметры: данные состояния (form: 'open'), заголовок (пустая строка), новый URL
+            history.pushState({ form: 'open' }, '', '#feedback-form');
+            
+            // Добавляем стиль к body, чтобы предотвратить прокрутку фоновой страницы
+            // Когда форма открыта, пользователь не может скроллить основную страницу
+            document.body.style.overflow = 'hidden';
+            
+            // Устанавливаем фокус на первое поле формы через 300 мс
+            // Небольшая задержка нужна, чтобы анимация открытия завершилась
+            setTimeout(() => {
+                fullNameInput.focus();  // Устанавливаем фокус на поле ФИО
+            }, 300);
+        }
+        
+        // ФУНКЦИЯ: Закрытие модального окна с формой
+        // Эта функция скрывает форму обратной связи
+        function closeForm() {
+            // Удаляем класс 'active' у модального окна, чтобы скрыть его
+            modalOverlay.classList.remove('active');
+            
+            // Сбрасываем флаг, что форма закрыта
+            isFormOpen = false;
+            
+            // Если форма была открыта через History API (с #feedback-form в URL)
+            // Проверяем текущий hash в URL
+            if (window.location.hash === '#feedback-form') {
+                // Возвращаемся к предыдущему URL с помощью History API
+                // history.back() имитирует нажатие кнопки "Назад" в браузере
+                history.back();
+            }
+            
+            // Возвращаем возможность прокрутки страницы
+            // Удаляем стиль overflow: hidden
+            document.body.style.overflow = '';
+            
+            // Скрываем сообщения об успехе/ошибке
+            // Это нужно, чтобы при следующем открытии формы сообщения не показывались
+            hideMessages();
+        }
+        
+        // ФУНКЦИЯ: Сохранение данных формы в LocalStorage
+        // Эта функция сохраняет текущие значения полей формы в браузерное хранилище
+        function saveFormData() {
+            // Создаем объект с данными из формы
+            // Объект хранит пары ключ-значение для каждого поля
+            const formData = {
+                fullName: fullNameInput.value,        // Значение поля ФИО
+                email: emailInput.value,              // Значение поля Email
+                phone: phoneInput.value,              // Значение поля телефона
+                organization: organizationInput.value,// Значение поля организации
+                message: messageInput.value,          // Значение поля сообщения
+                privacyPolicy: privacyCheckbox.checked// Состояние чекбокса (true/false)
+            };
+            
+            // Сохраняем объект в LocalStorage в виде JSON-строки
+            // JSON.stringify преобразует объект JavaScript в строку JSON
+            // setItem сохраняет данные по ключу STORAGE_KEY
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+            
+            // Выводим сообщение в консоль для отладки
+            // В реальном приложении эту строку можно удалить
+            console.log('Данные формы сохранены в LocalStorage');
+        }
+        
+        // ФУНКЦИЯ: Загрузка данных формы из LocalStorage
+        // Эта функция загружает сохраненные данные и заполняет ими поля формы
+        function loadFormData() {
+            // Получаем сохраненные данные из LocalStorage по ключу STORAGE_KEY
+            // getItem возвращает строку или null, если данных нет
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            
+            // Если данные найдены (не null)
+            if (savedData) {
+                try {
+                    // Парсим JSON-строку обратно в объект JavaScript
+                    // JSON.parse преобразует строку JSON в объект JavaScript
+                    const formData = JSON.parse(savedData);
+                    
+                    // Заполняем поля формы сохраненными значениями
+                    // Используем оператор || для установки значения по умолчанию, если данные отсутствуют
+                    fullNameInput.value = formData.fullName || '';          // Значение ФИО или пустая строка
+                    emailInput.value = formData.email || '';                // Значение Email или пустая строка
+                    phoneInput.value = formData.phone || '';                // Значение телефона или пустая строка
+                    organizationInput.value = formData.organization || '';  // Значение организации или пустая строка
+                    messageInput.value = formData.message || '';            // Значение сообщения или пустая строка
+                    privacyCheckbox.checked = formData.privacyPolicy || false; // Состояние чекбокса или false
+                    
+                    // Выводим сообщение в консоль для отладки
+                    console.log('Данные формы загружены из LocalStorage');
+                } catch (error) {
+                    // Если произошла ошибка при парсинге JSON (например, поврежденные данные)
+                    // Выводим ошибку в консоль
+                    console.error('Ошибка при загрузке данных из LocalStorage:', error);
+                }
+            }
+        }
+        
+        // ФУНКЦИЯ: Очистка данных формы и LocalStorage
+        // Эта функция полностью очищает форму и удаляет сохраненные данные
+        function clearFormData() {
+            // Очищаем поля формы с помощью метода reset()
+            // reset() возвращает форму к исходному состоянию
+            feedbackForm.reset();
+            
+            // Удаляем данные из LocalStorage
+            // removeItem удаляет данные по указанному ключу
+            localStorage.removeItem(STORAGE_KEY);
+            
+            // Убираем классы ошибок с полей
+            // После очистки нужно убрать подсветку ошибок валидации
+            clearValidationErrors();
+            
+            // Выводим сообщение в консоль для отладки
+            console.log('Данные формы очищены');
+        }
+        
+        // ФУНКЦИЯ: Валидация формы
+        // Эта функция проверяет корректность введенных данных перед отправкой
+        // Возвращает true, если все данные корректны, и false, если есть ошибки
+        function validateForm() {
+            let isValid = true;  // Флаг валидности формы, изначально true
+            
+            // Очищаем предыдущие ошибки валидации
+            // Убираем подсветку с полей, которые ранее были помечены как невалидные
+            clearValidationErrors();
+            
+            // ВАЛИДАЦИЯ ПОЛЯ ФИО
+            // Проверяем, что поле не пустое (удаляем пробелы по краям с помощью trim())
+            if (!fullNameInput.value.trim()) {
+                // Если поле пустое, показываем ошибку
+                showError(fullNameInput, 'fullNameError', 'Пожалуйста, введите ваше ФИО');
+                isValid = false;  // Устанавливаем флаг в false
+            }
+            
+            // ВАЛИДАЦИЯ ПОЛЯ EMAIL
+            // Регулярное выражение для проверки формата email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailInput.value.trim()) {
+                // Если поле пустое
+                showError(emailInput, 'emailError', 'Пожалуйста, введите email адрес');
+                isValid = false;
+            } else if (!emailRegex.test(emailInput.value)) {
+                // Если email не соответствует формату
+                showError(emailInput, 'emailError', 'Пожалуйста, введите корректный email адрес');
+                isValid = false;
+            }
+            
+            // ВАЛИДАЦИЯ ПОЛЯ ТЕЛЕФОНА (если заполнено)
+            // Телефон не обязателен, но если заполнен - проверяем формат
+            if (phoneInput.value.trim()) {
+                // Регулярное выражение для телефона: цифры, пробелы, дефисы, скобки, знак +
+                const phoneRegex = /^[\+]?[0-9\s\-\(\)]+$/;
+                // Удаляем пробелы для проверки и проверяем регулярным выражением
+                if (!phoneRegex.test(phoneInput.value.replace(/\s/g, ''))) {
+                    showError(phoneInput, 'phoneError', 'Пожалуйста, введите корректный номер телефона');
+                    isValid = false;
+                }
+            }
+            
+            // ВАЛИДАЦИЯ ПОЛЯ СООБЩЕНИЯ
+            if (!messageInput.value.trim()) {
+                showError(messageInput, 'messageError', 'Пожалуйста, введите ваше сообщение');
+                isValid = false;
+            }
+            
+            // ВАЛИДАЦИЯ ЧЕКБОКСА СОГЛАСИЯ
+            if (!privacyCheckbox.checked) {
+                showError(privacyCheckbox, 'privacyPolicy', 'Необходимо согласие с политикой обработки данных');
+                isValid = false;
+            }
+            
+            // Возвращаем результат валидации
+            return isValid;
+        }
+        
+        // ФУНКЦИЯ: Показать ошибку валидации
+        // Эта функция добавляет визуальное оформление ошибки к полю формы
+        // Параметры:
+        //   inputElement - элемент поля ввода, к которому нужно добавить ошибку
+        //   errorId - ID элемента с текстом ошибки
+        //   message - текст сообщения об ошибке
+        function showError(inputElement, errorId, message) {
+            // Добавляем класс 'is-invalid' к полю ввода
+            // В Bootstrap этот класс добавляет красную рамку к полю
+            inputElement.classList.add('is-invalid');
+            
+            // Находим элемент с сообщением об ошибке по его ID
+            const errorElement = document.getElementById(errorId);
+            
+            // Если элемент найден
+            if (errorElement) {
+                // Устанавливаем текст ошибки в элемент
+                errorElement.textContent = message;
+                // Делаем элемент видимым (display: block)
+                errorElement.style.display = 'block';
+            }
+        }
+        
+        // ФУНКЦИЯ: Очистка ошибок валидации
+        // Эта функция убирает все визуальные индикаторы ошибок с полей формы
+        function clearValidationErrors() {
+            // Создаем массив всех полей формы, включая чекбокс
+            const inputs = [fullNameInput, emailInput, phoneInput, organizationInput, messageInput, privacyCheckbox];
+            
+            // Проходим по каждому полю в массиве
+            // forEach выполняет функцию для каждого элемента массива
+            inputs.forEach(input => {
+                // Убираем класс 'is-invalid' с поля
+                input.classList.remove('is-invalid');
+            });
+            
+            // Находим все элементы с сообщениями об ошибках
+            // querySelectorAll возвращает коллекцию всех элементов с классом 'invalid-feedback'
+            const errorElements = document.querySelectorAll('.invalid-feedback');
+            
+            // Проходим по каждому элементу ошибки
+            errorElements.forEach(element => {
+                // Скрываем элемент ошибки (display: none)
+                element.style.display = 'none';
+            });
+        }
+        
+        // ФУНКЦИЯ: Отправка данных формы на сервер
+        // Асинхронная функция, которая отправляет данные формы на сервер
+        // async указывает, что функция возвращает Promise и может использовать await
+        async function submitForm() {
+            // Проверяем валидность формы перед отправкой
+            // Если форма невалидна, прекращаем выполнение функции
+            if (!validateForm()) {
+                return;  // Выходим из функции
+            }
+            
+            // ПОКАЗЫВАЕМ ИНДИКАТОР ЗАГРУЗКИ
+            showLoader();           // Показываем спиннер загрузки
+            hideMessages();         // Скрываем предыдущие сообщения об успехе/ошибке
+            submitBtn.disabled = true;  // Отключаем кнопку отправки, чтобы предотвратить повторную отправку
+            
+            // СОБИРАЕМ ДАННЫЕ ФОРМЫ В ОБЪЕКТ
+            // Создаем объект с данными для отправки на сервер
+            const formData = {
+                fullName: fullNameInput.value,                     // ФИО пользователя
+                email: emailInput.value,                           // Email пользователя
+                phone: phoneInput.value || 'Не указан',            // Телефон или значение по умолчанию
+                organization: organizationInput.value || 'Не указана', // Организация или значение по умолчанию
+                message: messageInput.value,                       // Текст сообщения
+                privacyPolicy: privacyCheckbox.checked,            // Флаг согласия с политикой
+                timestamp: new Date().toISOString(),               // Текущая дата и время в ISO формате
+                
+                // Обязательные параметры для Web3Forms API
+                access_key: '3c05eff7-9f51-48a3-a0b6-f7f2da4f10b5', // Уникальный ключ доступа к API
+                subject: 'Новое сообщение с формы обратной связи',  // Тема письма
+                from_name: 'Форма обратной связи',                  // Имя отправителя
+                replyto: emailInput.value                           // Email для ответа
+            };
+            
+            // БЛОК ОТПРАВКИ ДАННЫХ
+            // try-catch-finally для обработки возможных ошибок
+            try {
+                // Отправляем данные на сервер с помощью Fetch API
+                // await приостанавливает выполнение функции до получения ответа от сервера
+                const response = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',                          // Метод HTTP-запроса
+                    headers: {                               // Заголовки запроса
+                        'Accept': 'application/json',        // Принимаем JSON
+                        'Content-Type': 'application/json'   // Отправляем JSON
+                    },
+                    body: JSON.stringify(formData)           // Преобразуем объект в JSON-строку
+                });
+                
+                // Парсим ответ сервера как JSON
+                // await ждет, пока ответ будет преобразован в объект JavaScript
+                const result = await response.json();
+                
+                // Проверяем успешность ответа
+                // response.ok проверяет, что HTTP-статус в диапазоне 200-299
+                // result.success проверяет успешность операции на стороне сервера
+                if (response.ok && result.success) {
+                    // Если отправка успешна
+                    showSuccessMessage();     // Показываем сообщение об успехе
+                    clearFormData();          // Очищаем данные формы
+                    
+                    // Через 3 секунды закрываем форму
+                    setTimeout(() => {
+                        closeForm();
+                    }, 3000);
+                } else {
+                    // Если сервер вернул ошибку
+                    // Создаем объект ошибки с сообщением от сервера или стандартным сообщением
+                    throw new Error(result.message || 'Неизвестная ошибка');
+                }
+            } catch (error) {
+                // Обработка ошибок: сетевые ошибки, ошибки парсинга JSON и т.д.
+                console.error('Ошибка при отправке формы:', error);  // Логируем ошибку в консоль
+                showErrorMessage();  // Показываем сообщение об ошибке пользователю
+            } finally {
+                // Блок finally выполняется ВСЕГДА, независимо от успеха или ошибки
+                hideLoader();              // Скрываем индикатор загрузки
+                submitBtn.disabled = false; // Включаем кнопку отправки обратно
+            }
+        }
+        
+        // ФУНКЦИЯ: Показать индикатор загрузки
+        // Добавляет класс 'active' к элементу загрузки, делая его видимым
+        function showLoader() {
+            formLoader.classList.add('active');
+        }
+        
+        // ФУНКЦИЯ: Скрыть индикатор загрузки
+        // Убирает класс 'active' с элемента загрузки, скрывая его
+        function hideLoader() {
+            formLoader.classList.remove('active');
+        }
+        
+        // ФУНКЦИЯ: Показать сообщение об успехе
+        // Добавляет класс 'success' к элементу успешного сообщения, делая его видимым
+        // Убирает класс 'error' с элемента ошибки (если он был показан)
+        function showSuccessMessage() {
+            successMessage.classList.add('success');  // Показываем сообщение об успехе
+            errorMessage.classList.remove('error');   // Скрываем сообщение об ошибке (если было показано)
+        }
+        
+        // ФУНКЦИЯ: Показать сообщение об ошибке
+        // Добавляет класс 'error' к элементу ошибки, делая его видимым
+        // Убирает класс 'success' с элемента успешного сообщения (если он был показан)
+        function showErrorMessage() {
+            errorMessage.classList.add('error');        // Показываем сообщение об ошибке
+            successMessage.classList.remove('success'); // Скрываем сообщение об успехе (если было показано)
+        }
+        
+        // ФУНКЦИЯ: Скрыть все сообщения
+        // Убирает классы с обоих элементов сообщений, скрывая их
+        function hideMessages() {
+            successMessage.classList.remove('success');  // Скрываем сообщение об успехе
+            errorMessage.classList.remove('error');      // Скрываем сообщение об ошибке
+        }
+        
+        // ============================================
+        // ОБРАБОТЧИКИ СОБЫТИЙ
+        // ============================================
+        
+        // ОБРАБОТЧИК: Клик на кнопку открытия формы
+        // При клике на кнопку "Открыть форму обратной связи" вызываем функцию openForm
+        openFormBtn.addEventListener('click', openForm);
+        
+        // ОБРАБОТЧИК: Клик на кнопку закрытия формы
+        // При клике на крестик в модальном окне вызываем функцию closeForm
+        closeFormBtn.addEventListener('click', closeForm);
+        
+        // ОБРАБОТЧИК: Клик на оверлей (фон) для закрытия формы
+        // Позволяет закрыть форму кликом на затемненную область вокруг нее
+        modalOverlay.addEventListener('click', function(event) {
+            // event.target - элемент, на который был совершен клик
+            // Проверяем, был ли клик именно на оверлей, а не на его содержимое (форму)
+            if (event.target === modalOverlay) {
+                closeForm();  // Закрываем форму
+            }
+        });
+        
+        // ОБРАБОТЧИК: Отправка формы
+        // Срабатывает при отправке формы (клик на кнопку отправки или нажатие Enter)
+        feedbackForm.addEventListener('submit', function(event) {
+            // Предотвращаем стандартное поведение формы (перезагрузку страницы)
+            event.preventDefault();
+            // Вызываем функцию отправки формы
+            submitForm();
+        });
+        
+        // ОБРАБОТЧИК: Клик на кнопку очистки формы
+        // Сбрасывает форму и удаляет сохраненные данные
+        resetBtn.addEventListener('click', function() {
+            clearFormData();       // Очищаем данные формы
+            fullNameInput.focus(); // Устанавливаем фокус на первое поле
+        });
+        
+        // ОБРАБОТЧИК: Изменение полей формы для автоматического сохранения
+        // Срабатывает при любом изменении в любом поле формы
+        // input - событие, которое срабатывает при изменении значения поля
+        feedbackForm.addEventListener('input', function() {
+            saveFormData();  // Сохраняем данные формы в LocalStorage
+        });
+        
+        // ОБРАБОТЧИК: Изменение чекбокса для автоматического сохранения
+        // Срабатывает при изменении состояния чекбокса (отмечен/не отмечен)
+        privacyCheckbox.addEventListener('change', function() {
+            saveFormData();  // Сохраняем состояние чекбокса в LocalStorage
+        });
+        
+        // ОБРАБОТЧИК: Нажатие клавиши Escape для закрытия формы
+        // Позволяет закрыть форму нажатием клавиши Esc
+        document.addEventListener('keydown', function(event) {
+            // Проверяем, что нажата клавиша Escape (key === 'Escape')
+            // И форма открыта в данный момент (isFormOpen === true)
+            if (event.key === 'Escape' && isFormOpen) {
+                closeForm();  // Закрываем форму
+            }
+        });
+        
+        // ОБРАБОТЧИК: Клик на ссылку политики конфиденциальности
+        // Показывает всплывающее окно с текстом политики при клике на ссылку
+        policyLink.addEventListener('click', function(event) {
+            event.preventDefault();  // Предотвращаем переход по ссылке
+            // Показываем alert с текстом политики
+            alert('Политика обработки персональных данных: Мы обязуемся хранить ваши данные в безопасности и не передавать их третьим лицам без вашего согласия.');
+        });
+        
+        // ОБРАБОТЧИК: Событие popstate (изменение истории браузера)
+        // Срабатывает при навигации по истории браузера (нажатие кнопок "Назад"/"Вперед")
+        window.addEventListener('popstate', function(event) {
+            // Если пользователь нажал кнопку "Назад" и форма открыта
+            if (isFormOpen) {
+                closeForm();  // Закрываем форму
+            }
+        });
+        
+        // ОБРАБОТЧИК: Загрузка страницы для проверки hash в URL
+        // Проверяет URL при загрузке страницы, чтобы автоматически открыть форму, если в URL есть #feedback-form
+        window.addEventListener('load', function() {
+            // Проверяем, есть ли в URL hash #feedback-form
+            // window.location.hash возвращает часть URL после #
+            if (window.location.hash === '#feedback-form') {
+                openForm();  // Открываем форму
+            }
+        });
+        
+        // ============================================
+        // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        // ============================================
+        
+        // Выводим сообщение в консоль о готовности страницы
+        // console.log используется для отладки и логирования
+        console.log('Форма обратной связи инициализирована. Готова к использованию.');
+        
+        // Дополнительная проверка hash в URL при загрузке страницы
+        // Если страница была перезагружена с hash #feedback-form в URL
+        if (window.location.hash === '#feedback-form') {
+            // Небольшая задержка для полной загрузки DOM
+            // setTimeout выполняет функцию через указанное время (100 мс)
+            setTimeout(() => {
+                openForm();  // Открываем форму
+            }, 100);
+        }
+    }); // Конец обработчика DOMContentLoaded
+</script>
+</body>
+</html>
